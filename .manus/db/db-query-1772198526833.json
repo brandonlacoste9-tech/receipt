@@ -1,0 +1,19 @@
+{
+  "query": "SELECT * FROM earlyAccessSignups WHERE email = 'test@example.com';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 35S1ysV53uAQZjM.root --database ejFr8CkTwtaJ6jKaL2ghvs --execute SELECT * FROM earlyAccessSignups WHERE email = 'test@example.com';",
+  "rows": [
+    {
+      "id": "1",
+      "email": "test@example.com",
+      "status": "pending",
+      "referralCode": "ref_1kprzzww9",
+      "referralCount": "0",
+      "createdAt": "2026-02-27 13:21:50",
+      "confirmedAt": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\temail\tstatus\treferralCode\treferralCount\tcreatedAt\tconfirmedAt\n1\ttest@example.com\tpending\tref_1kprzzww9\t0\t2026-02-27 13:21:50\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 138
+}

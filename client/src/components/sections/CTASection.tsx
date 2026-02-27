@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { useInView } from "@/hooks/useInView";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 const BARCODE_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663388143715/ejFr8CkTwtaJ6jKaL2ghvs/barcode-bg-dScdLewxd7a4NehqMFWsDC.webp";
 
@@ -12,17 +13,33 @@ export default function CTASection() {
   const { ref, inView } = useInView(0.2);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  
+  // Use the early access signup mutation
+  const signupMutation = trpc.earlyAccess.signup.useMutation();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !email.includes("@")) {
       toast.error("Please enter a valid email address.");
       return;
     }
-    setSubmitted(true);
-    toast.success("You're on the list! We'll be in touch soon.", {
-      description: "Early access members get 50% off Pro forever.",
-    });
+
+    try {
+      const result = await signupMutation.mutateAsync({ email });
+      
+      if (result.success) {
+        setSubmitted(true);
+        toast.success("You're on the list! We'll be in touch soon.", {
+          description: "Early access members get 50% off Pro forever.",
+        });
+        setEmail("");
+      } else {
+        toast.error(result.message || "Failed to register email");
+      }
+    } catch (error) {
+      toast.error("An error occurred. Please try again.");
+      console.error("Signup error:", error);
+    }
   };
 
   return (
@@ -92,15 +109,17 @@ export default function CTASection() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
-              className="flex-1 px-4 py-3 rounded-md bg-[oklch(0.14_0.004_60)] border border-white/10 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/30 text-sm transition-all"
+              disabled={signupMutation.isPending}
+              className="flex-1 px-4 py-3 rounded-md bg-[oklch(0.14_0.004_60)] border border-white/10 text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/30 text-sm transition-all disabled:opacity-50"
               style={{ fontFamily: "'DM Sans', sans-serif" }}
             />
             <button
               type="submit"
-              className="px-6 py-3 rounded-md bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all duration-200 hover:shadow-[0_0_30px_oklch(0.75_0.18_75/0.5)] whitespace-nowrap"
+              disabled={signupMutation.isPending}
+              className="px-6 py-3 rounded-md bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all duration-200 hover:shadow-[0_0_30px_oklch(0.75_0.18_75/0.5)] whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ fontFamily: "'DM Sans', sans-serif" }}
             >
-              Get Early Access
+              {signupMutation.isPending ? "Signing up..." : "Get Early Access"}
             </button>
           </form>
         ) : (
