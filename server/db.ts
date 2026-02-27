@@ -155,3 +155,70 @@ export async function confirmEarlyAccessSignup(email: string) {
     return false;
   }
 }
+
+
+/**
+ * Get all early access signups (admin only)
+ */
+export async function getAllEarlyAccessSignups() {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get signups: database not available");
+    return [];
+  }
+
+  try {
+    const result = await db.select().from(earlyAccessSignups).orderBy(earlyAccessSignups.createdAt);
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get signups:", error);
+    return [];
+  }
+}
+
+/**
+ * Get early access signups by status (admin only)
+ */
+export async function getEarlyAccessSignupsByStatus(status: "pending" | "confirmed" | "unsubscribed") {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get signups: database not available");
+    return [];
+  }
+
+  try {
+    const result = await db.select().from(earlyAccessSignups).where(eq(earlyAccessSignups.status, status));
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get signups by status:", error);
+    return [];
+  }
+}
+
+/**
+ * Get signup count statistics
+ */
+export async function getSignupStats() {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get stats: database not available");
+    return { total: 0, confirmed: 0, pending: 0, unsubscribed: 0 };
+  }
+
+  try {
+    const all = await db.select().from(earlyAccessSignups);
+    const confirmed = all.filter(s => s.status === "confirmed").length;
+    const pending = all.filter(s => s.status === "pending").length;
+    const unsubscribed = all.filter(s => s.status === "unsubscribed").length;
+
+    return {
+      total: all.length,
+      confirmed,
+      pending,
+      unsubscribed,
+    };
+  } catch (error) {
+    console.error("[Database] Failed to get stats:", error);
+    return { total: 0, confirmed: 0, pending: 0, unsubscribed: 0 };
+  }
+}

@@ -4,6 +4,55 @@
    ============================================================= */
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { getLoginUrl } from "@/const";
+
+function NavbarAuth() {
+  const { isAuthenticated, user, logout } = useAuth();
+
+  if (isAuthenticated && user?.openId === import.meta.env.VITE_APP_ID) {
+    return (
+      <>
+        <a
+          href="/admin"
+          className="text-sm text-zinc-400 hover:text-white transition-colors font-medium px-3 py-1.5"
+          style={{ fontFamily: "'DM Sans', sans-serif" }}
+        >
+          Admin
+        </a>
+        <button
+          onClick={() => logout()}
+          className="text-sm text-zinc-400 hover:text-white transition-colors font-medium px-3 py-1.5"
+          style={{ fontFamily: "'DM Sans', sans-serif" }}
+        >
+          Logout
+        </button>
+      </>
+    );
+  }
+
+  if (isAuthenticated) {
+    return (
+      <button
+        onClick={() => logout()}
+        className="text-sm text-zinc-400 hover:text-white transition-colors font-medium px-3 py-1.5"
+        style={{ fontFamily: "'DM Sans', sans-serif" }}
+      >
+        Logout
+      </button>
+    );
+  }
+
+  return (
+    <a
+      href={getLoginUrl()}
+      className="text-sm text-zinc-400 hover:text-white transition-colors font-medium px-3 py-1.5"
+      style={{ fontFamily: "'DM Sans', sans-serif" }}
+    >
+      Sign In
+    </a>
+  );
+}
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -73,13 +122,7 @@ export default function Navbar() {
 
         {/* CTA */}
         <div className="hidden md:flex items-center gap-3">
-          <button
-            onClick={() => scrollTo("pricing")}
-            className="text-sm text-zinc-400 hover:text-white transition-colors font-medium px-3 py-1.5"
-            style={{ fontFamily: "'DM Sans', sans-serif" }}
-          >
-            Sign In
-          </button>
+          <NavbarAuth />
           <button
             onClick={() => scrollTo("cta")}
             className="px-4 py-2 rounded-md bg-amber-500 hover:bg-amber-400 text-black font-semibold text-sm transition-all duration-200 hover:shadow-[0_0_20px_oklch(0.75_0.18_75/0.5)]"

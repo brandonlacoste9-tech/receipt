@@ -1,10 +1,12 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
-import { addEarlyAccessSignup, getEarlyAccessSignupByEmail, confirmEarlyAccessSignup } from "./db";
+import { addEarlyAccessSignup, getEarlyAccessSignupByEmail, confirmEarlyAccessSignup, getAllEarlyAccessSignups, getEarlyAccessSignupsByStatus, getSignupStats } from "./db";
 import { notifyOwner } from "./_core/notification";
+import { TRPCError } from "@trpc/server";
+import { ENV } from "./_core/env";
 
 export const appRouter = router({
   // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -80,6 +82,52 @@ export const appRouter = router({
             message: "An error occurred during confirmation",
           };
         }
+      }),
+  }),
+
+  admin: router({
+    // Admin-only: Get all signups
+    getAllSignups: protectedProcedure
+      .query(async ({ ctx }) => {
+        // Check if user is owner/admin
+        if (ctx.user.openId !== ENV.ownerOpenId) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Only the owner can access this resource",
+          });
+        }
+
+        const signups = await getAllEarlyAccessSignups();
+        return signups;
+      }),
+
+    // Admin-only: Get signups by status
+    getSignupsByStatus: protectedProcedure
+      .input(z.object({ status: z.enum(["pending", "confirmed", "unsubscribed"]) }))
+      .query(async ({ ctx, input }) => {
+        if (ctx.user.openId !== ENV.ownerOpenId) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Only the owner can access this resource",
+          });
+        }
+
+        const signups = await getEarlyAccessSignupsByStatus(input.status);
+        return signups;
+      }),
+
+    // Admin-only: Get statistics
+    getStats: protectedProcedure
+      .query(async ({ ctx }) => {
+        if (ctx.user.openId !== ENV.ownerOpenId) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Only the owner can access this resource",
+          });
+        }
+
+        const stats = await getSignupStats();
+        return stats;
       }),
   }),
 });
