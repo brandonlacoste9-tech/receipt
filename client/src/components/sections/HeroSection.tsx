@@ -49,7 +49,7 @@ export default function HeroSection() {
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-semibold tracking-wide uppercase"
               style={{ fontFamily: "'DM Mono', monospace" }}>
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-              $12 Billion Market Gap
+              $12 Billion Market Opportunity
             </div>
 
             {/* Headline */}
@@ -72,7 +72,7 @@ export default function HeroSection() {
                 style={{ fontFamily: "'DM Sans', sans-serif" }}
               >
                 Every other receipt app fights with blurry photos and slow OCR.
-                ScanReceipt uses{" "}
+                ReceiptTrac uses{" "}
                 <span className="text-amber-400 font-semibold">barcode technology</span>{" "}
                 — near-instant, 100% accurate, and audit-ready for your accountant.
               </p>
@@ -146,7 +146,7 @@ export default function HeroSection() {
               />
 
               {/* Floating receipt card */}
-              <div className="absolute -left-8 top-1/4 z-20 bg-[oklch(0.13_0.004_60)] border border-amber-500/20 rounded-xl p-3 shadow-xl w-44 animate-fade-in"
+                <div className="absolute -left-8 top-1/4 z-20 bg-[oklch(0.13_0.004_60)] border border-amber-500/20 rounded-xl p-3 shadow-xl w-44 animate-fade-in"
                 style={{ animationDelay: "0.8s", opacity: 0, animationFillMode: "forwards" }}>
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-2 h-2 rounded-full bg-green-400" />
@@ -154,7 +154,7 @@ export default function HeroSection() {
                 </div>
                 <p className="text-xs text-white font-semibold">Office Depot</p>
                 <p className="text-lg font-bold text-amber-400" style={{ fontFamily: "'DM Mono', monospace" }}>$245.00</p>
-                <p className="text-xs text-zinc-500">Work • Tax Deductible</p>
+                <p className="text-xs text-zinc-500">Work • Deductible</p>
               </div>
 
               {/* Speed badge */}

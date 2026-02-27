@@ -48,7 +48,7 @@ export default function Navbar() {
             className="font-bold text-lg text-white tracking-tight"
             style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
           >
-            Scan<span className="text-amber-400">Receipt</span>
+            Receipt<span className="text-amber-400">Trac</span>
           </span>
         </button>
 

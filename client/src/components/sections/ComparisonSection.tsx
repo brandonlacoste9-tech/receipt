@@ -43,14 +43,14 @@ export default function ComparisonSection() {
             className="text-4xl lg:text-5xl font-extrabold text-white"
             style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
           >
-            Why barcode beats{" "}
-            <span className="text-zinc-500 line-through decoration-red-500">OCR</span>
+            Why ReceiptTrac wins{" "}
+            <span className="text-zinc-500 line-through decoration-red-500">vs. OCR</span>
           </h2>
           <p
             className="mt-4 text-lg text-zinc-400 max-w-2xl mx-auto"
             style={{ fontFamily: "'DM Sans', sans-serif" }}
           >
-            Expensify, QuickBooks, Shoeboxed — they all rely on AI reading blurry photos. We don't.
+            Expensify, QuickBooks, Shoeboxed — they all rely on AI reading blurry photos. ReceiptTrac doesn't.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export default function ComparisonSection() {
             </div>
             <div className="px-4 py-3 rounded-t-lg bg-amber-500/10 border border-amber-500/30 border-b-0 text-center">
               <span className="text-sm font-bold text-amber-400" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>
-                ScanReceipt
+                ReceiptTrac
               </span>
               <p className="text-xs text-amber-400/60 mt-0.5">Barcode-powered</p>
             </div>

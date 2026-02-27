@@ -62,10 +62,10 @@ export default function CTASection() {
           }`}
           style={{ fontFamily: "'Bricolage Grotesque', sans-serif", transitionDelay: "100ms" }}
         >
-          Stop fighting{" "}
-          <span className="text-zinc-500 line-through decoration-red-500">OCR.</span>
+          The smarter way{" "}
+          <span className="text-zinc-500 line-through decoration-red-500">to track receipts.</span>
           <br />
-          <span className="text-amber-glow">Start scanning barcodes.</span>
+          <span className="text-amber-glow">ReceiptTrac.</span>
         </h2>
 
         <p

@@ -24,7 +24,7 @@ export default function Footer() {
                 </svg>
               </div>
               <span className="font-bold text-white" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>
-                ScanReceipt
+                ReceiptTrac
               </span>
             </div>
             <p className="text-xs text-zinc-500" style={{ fontFamily: "'DM Sans', sans-serif" }}>
@@ -99,7 +99,7 @@ export default function Footer() {
         {/* Bottom */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-zinc-600" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-            © {currentYear} ScanReceipt. All rights reserved.
+            © {currentYear} ReceiptTrac. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
             {[

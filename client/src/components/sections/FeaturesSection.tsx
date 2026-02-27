@@ -78,10 +78,10 @@ export default function FeaturesSection() {
                     className="text-xl font-bold text-white mb-2"
                     style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
                   >
-                    Near-Instant Barcode Scanning
+                    Lightning-Fast Barcode Scanning
                   </h3>
                   <p
-                    className="text-zinc-400 text-sm leading-relaxed"
+                    className="text-zinc-400 text-sm leading-relaxed mb-4"
                     style={{ fontFamily: "'DM Sans', sans-serif" }}
                   >
                     Supports CODE-128, EAN-13, UPC-A, CODE-39, ITF, EAN-8, and UPC-E — every format found on retail and service receipts. Haptic feedback the instant a barcode is captured.
@@ -178,7 +178,7 @@ export default function FeaturesSection() {
                 Export by year. Clean columns: date, merchant, total, tax, category, barcode. Your accountant gets exactly what they need, nothing they don't.
               </p>
               <div className="mt-4 space-y-1">
-                {["2024 Tax Year", "2023 Tax Year", "2022 Tax Year"].map((year) => (
+                {["2024 Receipts", "2023 Receipts", "2022 Receipts"].map((year) => (
                   <div key={year} className="flex items-center justify-between p-2 rounded bg-white/3 border border-white/5">
                     <span className="text-xs text-zinc-400" style={{ fontFamily: "'DM Mono', monospace" }}>{year}</span>
                     <span className="text-xs text-emerald-400 font-semibold">→ .xlsx</span>
