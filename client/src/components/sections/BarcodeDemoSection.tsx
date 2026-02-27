@@ -1,10 +1,11 @@
 /* =============================================================
    BarcodeDemoSection — ReceiptTrac
    Interactive barcode scanning demonstration with real-time animation
+   and receipt categorization
    ============================================================= */
 import { useState, useEffect } from "react";
 import { useInView } from "@/hooks/useInView";
-import { Download } from "lucide-react";
+import { Download, Edit2, Check } from "lucide-react";
 
 interface ScanItem {
   id: number;
@@ -58,11 +59,15 @@ const DEMO_ITEMS: ScanItem[] = [
   },
 ];
 
+const CATEGORIES = ["Work", "Tax", "Personal"];
+
 export default function BarcodeDemoSection() {
   const { ref, inView } = useInView(0.1);
   const [scannedItems, setScannedItems] = useState<ScanItem[]>([]);
   const [isScanning, setIsScanning] = useState(false);
   const [activeScanIndex, setActiveScanIndex] = useState(-1);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingCategory, setEditingCategory] = useState<string>("");
 
   // Auto-play demo when section comes into view
   useEffect(() => {
@@ -75,6 +80,7 @@ export default function BarcodeDemoSection() {
     setIsScanning(true);
     setScannedItems([]);
     setActiveScanIndex(-1);
+    setEditingId(null);
 
     DEMO_ITEMS.forEach((item, index) => {
       setTimeout(() => {
@@ -93,6 +99,16 @@ export default function BarcodeDemoSection() {
     setScannedItems([]);
     setActiveScanIndex(-1);
     setIsScanning(false);
+    setEditingId(null);
+  };
+
+  const updateItemCategory = (id: number, newCategory: string) => {
+    setScannedItems((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, category: newCategory } : item
+      )
+    );
+    setEditingId(null);
   };
 
   const exportToCSV = () => {
@@ -100,15 +116,15 @@ export default function BarcodeDemoSection() {
 
     const headers = ["Date", "Merchant", "Amount", "Category", "Barcode"];
     const today = new Date().toLocaleDateString("en-US");
-    
+
     const csvLines = [headers.join(",")];
-    
+
     scannedItems.forEach((item) => {
       const row = [today, item.merchant, item.amount, item.category, item.barcode];
       const escapedRow = row.map((cell) => `"${cell}"`).join(",");
       csvLines.push(escapedRow);
     });
-    
+
     const csvContent = csvLines.join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
@@ -120,6 +136,19 @@ export default function BarcodeDemoSection() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case "Work":
+        return "bg-blue-500/20 text-blue-300 border-blue-500/30";
+      case "Tax":
+        return "bg-red-500/20 text-red-300 border-red-500/30";
+      case "Personal":
+        return "bg-purple-500/20 text-purple-300 border-purple-500/30";
+      default:
+        return "bg-zinc-500/20 text-zinc-300 border-zinc-500/30";
+    }
   };
 
   return (
@@ -154,12 +183,12 @@ export default function BarcodeDemoSection() {
             className="text-lg text-zinc-400 max-w-2xl mx-auto"
             style={{ fontFamily: "'DM Sans', sans-serif" }}
           >
-            See how ReceiptTrac scans receipts in seconds. No OCR delays. No blurry photos. Just instant, accurate barcode reads.
+            See how ReceiptTrac scans receipts in seconds, then categorize and export them. No OCR delays. No blurry photos. Just instant, accurate barcode reads.
           </p>
         </div>
 
         {/* Demo Container */}
-        <div className="grid lg:grid-cols-2 gap-8 items-center">
+        <div className="grid lg:grid-cols-2 gap-8 items-start">
           {/* Left: Scanner Animation */}
           <div
             className={`transition-all duration-700 ${
@@ -258,7 +287,7 @@ export default function BarcodeDemoSection() {
             </div>
           </div>
 
-          {/* Right: Scanned Items List */}
+          {/* Right: Scanned Items List with Categorization */}
           <div
             className={`transition-all duration-700 ${
               inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8"
@@ -287,8 +316,8 @@ export default function BarcodeDemoSection() {
                         : "border-white/8 bg-[oklch(0.11_0.004_60)]"
                     }`}
                   >
-                    <div className="flex items-start justify-between mb-2">
-                      <div>
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1">
                         <h4
                           className="font-bold text-white text-sm"
                           style={{ fontFamily: "'DM Sans', sans-serif" }}
@@ -309,21 +338,47 @@ export default function BarcodeDemoSection() {
                         >
                           {item.amount}
                         </div>
-                        <span
-                          className={`inline-block text-xs font-semibold px-2 py-1 rounded mt-1 ${
-                            item.category === "Work"
-                              ? "bg-blue-500/20 text-blue-300"
-                              : "bg-purple-500/20 text-purple-300"
-                          }`}
-                          style={{ fontFamily: "'DM Mono', monospace" }}
-                        >
-                          {item.category}
-                        </span>
                       </div>
                     </div>
 
+                    {/* Category selector */}
+                    {editingId === item.id ? (
+                      <div className="flex gap-2 mb-3">
+                        {CATEGORIES.map((cat) => (
+                          <button
+                            key={cat}
+                            onClick={() => updateItemCategory(item.id, cat)}
+                            className={`flex-1 px-2 py-1.5 rounded text-xs font-semibold transition-all border ${
+                              item.category === cat
+                                ? getCategoryColor(cat)
+                                : "border-zinc-600 bg-zinc-800/50 text-zinc-400 hover:border-zinc-500"
+                            }`}
+                            style={{ fontFamily: "'DM Mono', monospace" }}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 mb-3">
+                        <button
+                          onClick={() => {
+                            setEditingId(item.id);
+                            setEditingCategory(item.category);
+                          }}
+                          className={`flex-1 px-3 py-1.5 rounded text-xs font-semibold transition-all border flex items-center justify-between ${getCategoryColor(
+                            item.category
+                          )}`}
+                          style={{ fontFamily: "'DM Mono', monospace" }}
+                        >
+                          <span>{item.category}</span>
+                          <Edit2 size={12} />
+                        </button>
+                      </div>
+                    )}
+
                     {/* Barcode visualization */}
-                    <div className="mt-3 flex items-center gap-1 h-6 bg-black/40 rounded px-2">
+                    <div className="flex items-center gap-1 h-5 bg-black/40 rounded px-2">
                       {item.barcode.split("").map((digit, i) => (
                         <div
                           key={i}
@@ -349,7 +404,7 @@ export default function BarcodeDemoSection() {
             {/* Summary stats */}
             {scannedItems.length > 0 && (
               <div className="mt-6 p-4 rounded-lg border border-amber-500/20 bg-amber-500/5">
-                <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="grid grid-cols-3 gap-4 text-center mb-4">
                   <div>
                     <div
                       className="text-2xl font-bold text-amber-400"
@@ -392,6 +447,39 @@ export default function BarcodeDemoSection() {
                       Total Time
                     </p>
                   </div>
+                </div>
+
+                {/* Category breakdown */}
+                <div className="space-y-2 pt-4 border-t border-amber-500/10">
+                  {CATEGORIES.map((cat) => {
+                    const count = scannedItems.filter(
+                      (item) => item.category === cat
+                    ).length;
+                    const total = scannedItems.reduce((sum, item) => {
+                      if (item.category === cat) {
+                        return sum + parseFloat(item.amount.replace("$", ""));
+                      }
+                      return sum;
+                    }, 0);
+                    return (
+                      <div key={cat} className="flex justify-between items-center">
+                        <span
+                          className={`text-xs font-semibold px-2 py-1 rounded border ${getCategoryColor(
+                            cat
+                          )}`}
+                          style={{ fontFamily: "'DM Mono', monospace" }}
+                        >
+                          {cat}
+                        </span>
+                        <span
+                          className="text-xs text-zinc-400"
+                          style={{ fontFamily: "'DM Mono', monospace" }}
+                        >
+                          {count} items • ${total.toFixed(2)}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
