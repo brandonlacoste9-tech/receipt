@@ -58,7 +58,7 @@ export default function Footer() {
               Company
             </h4>
             <ul className="space-y-2">
-              {["About", "Blog", "Status", "Contact"].map((item) => (
+              {["About", "Blog", "Status"].map((item) => (
                 <li key={item}>
                   <button
                     onClick={() => alert(`${item} page coming soon`)}
@@ -69,6 +69,15 @@ export default function Footer() {
                   </button>
                 </li>
               ))}
+              <li>
+                <a
+                  href="mailto:northern-ventures@outlook.com"
+                  className="text-xs text-zinc-500 hover:text-amber-400 transition-colors"
+                  style={{ fontFamily: "'DM Sans', sans-serif" }}
+                >
+                  Contact
+                </a>
+              </li>
             </ul>
           </div>
 
