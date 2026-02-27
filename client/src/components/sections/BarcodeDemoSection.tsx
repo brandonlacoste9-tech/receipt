@@ -4,6 +4,7 @@
    ============================================================= */
 import { useState, useEffect } from "react";
 import { useInView } from "@/hooks/useInView";
+import { Download } from "lucide-react";
 
 interface ScanItem {
   id: number;
@@ -92,6 +93,33 @@ export default function BarcodeDemoSection() {
     setScannedItems([]);
     setActiveScanIndex(-1);
     setIsScanning(false);
+  };
+
+  const exportToCSV = () => {
+    if (scannedItems.length === 0) return;
+
+    const headers = ["Date", "Merchant", "Amount", "Category", "Barcode"];
+    const today = new Date().toLocaleDateString("en-US");
+    
+    const csvLines = [headers.join(",")];
+    
+    scannedItems.forEach((item) => {
+      const row = [today, item.merchant, item.amount, item.category, item.barcode];
+      const escapedRow = row.map((cell) => `"${cell}"`).join(",");
+      csvLines.push(escapedRow);
+    });
+    
+    const csvContent = csvLines.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    const dateStr = new Date().toISOString().split("T")[0];
+    link.setAttribute("download", `receipts-${dateStr}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
@@ -209,14 +237,25 @@ export default function BarcodeDemoSection() {
               </div>
             </div>
 
-            {/* Control button */}
-            <button
-              onClick={() => (isScanning ? resetDemo() : startDemo())}
-              className="w-full mt-6 px-6 py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all duration-200 hover:shadow-[0_0_30px_oklch(0.75_0.18_75/0.5)]"
-              style={{ fontFamily: "'DM Sans', sans-serif" }}
-            >
-              {isScanning ? "Stop Demo" : "Start Demo"}
-            </button>
+            {/* Control buttons */}
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => (isScanning ? resetDemo() : startDemo())}
+                className="flex-1 px-6 py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all duration-200 hover:shadow-[0_0_30px_oklch(0.75_0.18_75/0.5)]"
+                style={{ fontFamily: "'DM Sans', sans-serif" }}
+              >
+                {isScanning ? "Stop Demo" : "Start Demo"}
+              </button>
+              <button
+                onClick={exportToCSV}
+                disabled={scannedItems.length === 0}
+                className="px-6 py-3 rounded-lg border border-amber-500/40 hover:border-amber-500/80 text-amber-400 hover:text-amber-300 font-bold text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                style={{ fontFamily: "'DM Sans', sans-serif" }}
+              >
+                <Download size={16} />
+                Export CSV
+              </button>
+            </div>
           </div>
 
           {/* Right: Scanned Items List */}
@@ -277,33 +316,33 @@ export default function BarcodeDemoSection() {
                               : "bg-purple-500/20 text-purple-300"
                           }`}
                           style={{ fontFamily: "'DM Mono', monospace" }}
-                    >
-                      {item.category}
-                    </span>
-                  </div>
-                </div>
+                        >
+                          {item.category}
+                        </span>
+                      </div>
+                    </div>
 
-                {/* Barcode visualization */}
-                <div className="mt-3 flex items-center gap-1 h-6 bg-black/40 rounded px-2">
-                  {item.barcode.split("").map((digit, i) => (
-                    <div
-                      key={i}
-                      className={`flex-1 h-full rounded-sm transition-all ${
-                        parseInt(digit) % 2 === 0
-                          ? "bg-amber-400"
-                          : "bg-zinc-700"
-                      }`}
-                      style={{
-                        animation:
-                          activeScanIndex === index
-                            ? `barcode-scan 0.8s ease-out ${i * 0.03}s`
-                            : "none",
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))
+                    {/* Barcode visualization */}
+                    <div className="mt-3 flex items-center gap-1 h-6 bg-black/40 rounded px-2">
+                      {item.barcode.split("").map((digit, i) => (
+                        <div
+                          key={i}
+                          className={`flex-1 h-full rounded-sm transition-all ${
+                            parseInt(digit) % 2 === 0
+                              ? "bg-amber-400"
+                              : "bg-zinc-700"
+                          }`}
+                          style={{
+                            animation:
+                              activeScanIndex === index
+                                ? `barcode-scan 0.8s ease-out ${i * 0.03}s`
+                                : "none",
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))
               )}
             </div>
 
